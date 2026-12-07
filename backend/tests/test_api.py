@@ -121,3 +121,28 @@ def test_upload_limit_rejects_without_persisting(size):
         response = client.post('/api/images', files={'file': ('large.png', b'x' * size)})
         assert response.status_code == 413, response.text
         assert client.get('/api/images').json()['total'] == 0
+
+def test_admin_can_update_policy(client):
+    """Admin can update policy via PUT /api/policy."""
+    login(client)
+    # Update policy with new values
+    updated_policy = {
+        'blur_min': 150.0,
+        'luma_min': 60.0,
+        'luma_max': 200.0,
+        'clip_max': 0.10,
+        'contrast_min': 0.15,
+        'review_margin': 0.20,
+    }
+    response = client.put('/api/policy', json=updated_policy)
+    assert response.status_code == 200, response.text
+    # Fetch the updated policy
+    response = client.get('/api/policy')
+    assert response.status_code == 200
+    data = response.json()
+    assert data['blur_min'] == 150.0
+    assert data['luma_min'] == 60.0
+    assert data['luma_max'] == 200.0
+    assert data['clip_max'] == 0.10
+    assert data['contrast_min'] == 0.15
+    assert data['review_margin'] == 0.20
