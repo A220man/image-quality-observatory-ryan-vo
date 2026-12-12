@@ -123,7 +123,7 @@ export function App(){
  async function runCalibration(){await task(async()=>{const result=await api<{suggested_policy:Policy;notes:Record<string,string>;sample_count:number;before:Record<string,number>;after:Record<string,number>}>(`/analysis/calibrate${batchQuery}`,{method:'POST'});setCalibration(result)})}
  async function applySuggestedPolicy(){await task(async()=>{if(!calibration)return;await api('/policy',{method:'PUT',body:JSON.stringify(calibration.suggested_policy)});const newPolicy=await api<Policy>('/policy');setNotice('Suggested policy applied');setPolicy(newPolicy);setCalibration(null)})}
 
-async function dismissCalibration(){await task(async()=>{setNotice('Calibration dismissed');setCalibration(null)})}
+async function dismissCalibration(){await task(async()=>{if(!calibration){return;}setNotice('Calibration dismissed');setCalibration(null)})}
  if(loading)return <main><p role="status">Loading session…</p></main>;
  return <><header><div><span className="eyebrow">DATASET OPERATIONS / RYAN VO</span><h1>Image Quality Observatory</h1><p>Find weak images. Understand patterns. Review with evidence.</p></div>{user&&<div className="identity"><span>{user.username} · {user.roles.join(', ')}</span><button disabled={busy} onClick={()=>void task(async()=>{await api('/auth/logout',{method:'POST'});setCsrf('');setUser(null);setRows([])})}>Sign out</button></div>}</header>
  <main>{error&&<div role="alert" className="error">{error}</div>}{notice&&<div role="status" className="notice">{notice}</div>}
