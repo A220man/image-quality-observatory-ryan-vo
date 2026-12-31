@@ -191,7 +191,8 @@ def calibration(request: Request, batch: str | None = None):
     return {'suggested_policy': fitted.as_dict(), 'notes': notes,
             'sample_count': len(samples), 'evaluation_scope': 'training examples only; not held-out performance',
             'before': evaluate_policy(samples, base).as_dict(),
-            'after': evaluate_policy(samples, fitted).as_dict(), 'applied': False}
+            'after': evaluate_policy(samples, fitted).as_dict(), 'applied': False,
+            'current_policy': base.as_dict()}
 
 
 @router.post('/analysis/benchmark')
